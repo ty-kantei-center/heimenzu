@@ -859,7 +859,7 @@ function clearMulti() { selIds = []; multiAll = false; }
 let tool = 'select', toolKind = null;
 let view = {s: .08, tx: 60, ty: 80};
 let snapDiv = 2;            // 吸着＝1マス÷snapDiv
-const SS = () => gridU() / snapDiv;
+const SS = () => snapDiv ? gridU() / snapDiv : 10;   // snapDiv=0 は「自由」（10mm刻み）
 let hist = [], hIdx = -1;
 let draft = null;
 
@@ -2310,7 +2310,7 @@ function updateStatus() {
   const a1 = floorArea('1'), a2 = floorArea('2');
   $('#status').innerHTML = `<span>1階 <b>${fmtA(a1)}㎡</b></span><span>2階 <b>${fmtA(a2)}㎡</b></span><span>延べ <b>${fmtA(+fmtA(a1) + +fmtA(a2))}㎡</b></span>
     <span>1マス <select id="gridSel">${[910, 900, 1000].map(v => `<option value="${v}"${gridU()===v?' selected':''}>${v.toLocaleString('en-US')}mm</option>`).join('')}</select></span>
-    <span>吸着 <select id="snapSel">${[[1,'1マス'],[2,'半マス'],[4,'1/4マス（方眼を16分割）'],[10,'1/10マス（細かく）']].map(([v,l]) => `<option value="${v}"${snapDiv===v?' selected':''}>${l}（${fmtMM(gridU()/v)}mm）</option>`).join('')}</select></span>`;
+    <span>吸着 <select id="snapSel">${[[1,'1マス'],[2,'半マス'],[4,'1/4マス（方眼を16分割）'],[10,'1/10マス（細かく）'],[0,'自由（吸着しない）']].map(([v,l]) => `<option value="${v}"${snapDiv===v?' selected':''}>${l}${v?`（${fmtMM(gridU()/v)}mm）`:''}</option>`).join('')}</select></span>`;
   $('#snapSel').onchange = e => { snapDiv = +e.target.value; render(); };
   $('#gridSel').onchange = e => {
     doc.plan.grid = +e.target.value; commit(); render(); updateStatus();
